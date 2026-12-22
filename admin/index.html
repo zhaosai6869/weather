@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>天气桌面服务</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/img/app-icon.svg" />
+  <link rel="apple-touch-icon" href="/img/app-icon.png" />
+  <link rel="stylesheet" href="/lib/layui/css/layui.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-icon" src="/img/app-icon.svg" alt="" />
+        <span>天气桌面服务</span>
+      </div>
+      <button class="menu-item active" data-view="dashboard">概览</button>
+      <button class="menu-item" data-view="settings">系统设置</button>
+      <button class="menu-item" data-view="locations">地区管理</button>
+      <button class="menu-item" data-view="logs">拉取日志</button>
+      <button class="menu-item" data-view="apidocs">API调用方法</button>
+    </aside>
+
+    <main class="content">
+      <div class="topbar">
+        <div class="topbar-left">
+          <h2 id="view-title">概览</h2>
+          <button type="button" class="topbar-help hidden" id="btn-add-location-help">使用文档</button>
+        </div>
+        <div class="status-pills" id="listener-pills"></div>
+      </div>
+
+      <div id="usage-doc" class="usage-doc">
+        <p class="hint">请先在桌面端「系统设置」配置和风 API Host 和 API Key。浏览器打开本页后，点击标题旁「使用文档」查看本说明，再按下面步骤搜索并添加城市。</p>
+        <ol class="help-steps">
+          <li>
+            <p>在「添加地区」输入框填写城市名，例如 <code>北京</code>。需要对照步骤时，可再次点击标题旁的「使用文档」。</p>
+            <img src="/img/add-location-step1.png" alt="步骤1：点击标题旁使用文档查看说明，并在输入框填写城市名" />
+          </li>
+          <li>
+            <p>确认城市名后，点击右侧「搜索」。也可在输入框按回车触发搜索。</p>
+            <img src="/img/add-location-step2.png" alt="步骤2：输入北京后点击搜索" />
+          </li>
+          <li>
+            <p>搜索结果以下拉列出，格式为 <code>名称（省-市）</code>。点击目标城市即可添加。</p>
+            <img src="/img/add-location-step3.png" alt="步骤3：下拉显示名称（省-市），点击目标城市添加" />
+          </li>
+          <li>
+            <p>添加成功后，城市会出现在「已监控地区」列表中，并立即拉取该城市的实时天气、每日预报、空气质量和天气预警。列表中的 weatherCode 为搜索结果里的城市 ID。之后仍可按行手动刷新。</p>
+            <img src="/img/add-location-step4.png" alt="步骤4：添加成功后出现在已监控地区列表" />
+          </li>
+        </ol>
+      </div>
+
+      <div id="qweather-help" class="usage-doc">
+        <p class="hint">本客户端使用和风天气的 API Host 和 API Key。请按下面步骤申请，再填回「系统设置」并保存。请勿把 API Key 发给他人。</p>
+        <ol class="help-steps">
+          <li>
+            <p>打开 <a href="https://id.qweather.com/#/register" target="_blank" rel="noopener">和风天气注册页</a>，用邮箱和手机号注册。已有账号可直接 <a href="https://console.qweather.com/" target="_blank" rel="noopener">登录控制台</a>。</p>
+            <img src="/img/qweather-step1.png" alt="步骤1：打开和风天气注册页，填写邮箱和密码后点击下一步" />
+          </li>
+          <li>
+            <p>登录控制台后，打开左侧「设置」，复制专属 <code>API Host</code>。它形如 <code>xxxxxx.xx.qweatherapi.com</code>，不要填公共地址 <code>api.qweather.com</code>。</p>
+            <img src="/img/qweather-step2.png" alt="步骤2：打开控制台设置，复制 API Host" />
+          </li>
+          <li>
+            <p>打开左侧「项目管理」，点击右上角「创建项目」，填写项目名称后保存。已有项目可跳过创建，直接点击项目名称进入。</p>
+            <img src="/img/qweather-step3.png" alt="步骤3：在项目管理中创建项目并保存" />
+          </li>
+          <li>
+            <p>进入该项目，点击「创建凭据」。身份认证方式选择 <code>API KEY</code>，填写凭据名称，保持启用全部 API 后保存，然后复制生成的 API Key。</p>
+            <img src="/img/qweather-step4.png" alt="步骤4：进入项目后创建凭据，选择 API KEY 并保存" />
+          </li>
+          <li>
+            <p>回到本客户端「系统设置」，把 API Host 和 API Key 分别填入对应输入框，点击「保存设置」。保存后即可在浏览器地区管理页搜索并添加城市。</p>
+            <img src="/img/qweather-step5.png" alt="步骤5：回到系统设置填写 API Host 和 API Key 后保存" />
+          </li>
+        </ol>
+        <p class="hint">官方说明：<a href="https://dev.qweather.com/docs/configuration/api-host/" target="_blank" rel="noopener">API Host</a>、<a href="https://dev.qweather.com/docs/configuration/project-and-key/" target="_blank" rel="noopener">项目和凭据</a>。</p>
+      </div>
+
+      <section id="view-dashboard" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>服务状态</h3>
+            <div class="panel-head-actions">
+              <span class="run-badge" id="service-run-badge">检测中…</span>
+              <span class="run-meta" id="service-run-meta"></span>
+              <button type="button" class="layui-btn layui-btn-sm layui-btn-warm" id="btn-restart-service">快速重启</button>
+            </div>
+          </div>
+          <p class="hint">管理页与对外 API 端口可在「系统设置」中分别配置。</p>
+          <div id="dashboard-status"></div>
+          <div class="toolbar" style="margin-top: 12px;">
+            <button class="layui-btn layui-btn-normal" id="btn-refresh-all">立即刷新全部天气</button>
+            <button class="layui-btn layui-btn-primary" id="btn-refresh-status">刷新状态</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-settings" class="view hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>和风天气</h3>
+            <button type="button" class="topbar-help" id="btn-qweather-help">配置方法</button>
+          </div>
+          <form class="layui-form" lay-filter="settings-form" id="settings-form">
+            <div class="grid-2">
+              <div class="layui-form-item">
+                <label class="layui-form-label">API Host</label>
+                <div class="layui-input-block">
+                  <input type="text" name="qweather_host" placeholder="控制台中的 API Host" class="layui-input" />
+                </div>
+              </div>
+              <div class="layui-form-item">
+                <label class="layui-form-label">API Key</label>
+                <div class="layui-input-block">
+                  <input type="text" name="qweather_key" placeholder="X-QW-Api-Key" class="layui-input" autocomplete="off" />
+                </div>
+              </div>
+            </div>
+
+            <h3 style="margin-top: 8px;">监听地址</h3>
+            <div class="warn" id="bind-warn">绑定 0.0.0.0 将对外网卡开放免鉴权接口，请确认网络安全。</div>
+            <div class="grid-2">
+              <div class="layui-form-item">
+                <label class="layui-form-label">管理 Host</label>
+                <div class="layui-input-block">
+                  <input type="text" name="admin_host" class="layui-input" />
+                </div>
+              </div>
+              <div class="layui-form-item">
+                <label class="layui-form-label">管理端口</label>
+                <div class="layui-input-block">
+                  <input type="number" name="admin_port" class="layui-input" min="1" max="65535" />
+                </div>
+              </div>
+              <div class="layui-form-item">
+                <label class="layui-form-label">API Host</label>
+                <div class="layui-input-block">
+                  <input type="text" name="api_host" class="layui-input" />
+                </div>
+              </div>
+              <div class="layui-form-item">
+                <label class="layui-form-label">API 端口</label>
+                <div class="layui-input-block">
+                  <input type="number" name="api_port" class="layui-input" min="1" max="65535" />
+                </div>
+              </div>
+            </div>
+
+            <h3 style="margin-top: 8px;">定时规则（cron）</h3>
+            <p class="hint">默认均为每天 3 次：0 8,12,18 * * *（早 8 点、中午 12 点、晚 6 点）</p>
+            <div class="grid-2">
+              <div class="layui-form-item">
+                <label class="layui-form-label">实时天气</label>
+                <div class="layui-input-block">
+                  <input type="text" name="cron_now" class="layui-input cron-input" data-cron-hint="cron-hint-now" />
+                  <div class="cron-hint" id="cron-hint-now"></div>
+                </div>
+              </div>
+              <div class="layui-form-item">
+                <label class="layui-form-label">每日预报</label>
+                <div class="layui-input-block">
+                  <input type="text" name="cron_daily" class="layui-input cron-input" data-cron-hint="cron-hint-daily" />
+                  <div class="cron-hint" id="cron-hint-daily"></div>
+                </div>
+              </div>
+              <div class="layui-form-item">
+                <label class="layui-form-label">空气质量</label>
+                <div class="layui-input-block">
+                  <input type="text" name="cron_air" class="layui-input cron-input" data-cron-hint="cron-hint-air" />
+                  <div class="cron-hint" id="cron-hint-air"></div>
+                </div>
+              </div>
+              <div class="layui-form-item">
+                <label class="layui-form-label">天气预警</label>
+                <div class="layui-input-block">
+                  <input type="text" name="cron_warning" class="layui-input cron-input" data-cron-hint="cron-hint-warning" />
+                  <div class="cron-hint" id="cron-hint-warning"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="layui-form-item">
+              <label class="layui-form-label">预报天数</label>
+              <div class="layui-input-block" style="max-width: 280px;">
+                <input type="number" name="daily_days" class="layui-input" min="1" max="10" />
+              </div>
+            </div>
+
+            <div class="layui-form-item">
+              <label class="layui-form-label">开机自启</label>
+              <div class="layui-input-block">
+                <input type="checkbox" name="autostart" lay-skin="switch" lay-text="开|关" value="1" />
+              </div>
+            </div>
+
+            <div class="layui-form-item">
+              <div class="layui-input-block">
+                <button class="layui-btn" lay-submit lay-filter="save-settings">保存设置</button>
+                <button type="button" class="layui-btn layui-btn-danger" id="btn-clear-data">清空数据</button>
+              </div>
+            </div>
+            <p class="hint">清空数据会删除地区、天气缓存和拉取日志，系统设置会保留。</p>
+          </form>
+        </div>
+      </section>
+
+      <section id="view-locations" class="view hidden">
+        <div class="panel">
+          <h3>添加地区</h3>
+          <div class="toolbar geo-search-bar">
+            <div class="geo-search-wrap">
+              <input id="geo-keyword" class="layui-input" placeholder="输入城市名，如 北京" autocomplete="off" />
+              <ul id="geo-dropdown" class="geo-dropdown hidden"></ul>
+            </div>
+            <button class="layui-btn layui-btn-normal" id="btn-geo-search">搜索</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>已监控地区</h3>
+          <table id="loc-table" lay-filter="loc-table"></table>
+        </div>
+      </section>
+
+      <section id="view-apidocs" class="view hidden">
+        <div class="panel">
+          <h3>调用说明</h3>
+          <p class="hint">以下接口走对外 API 端口，免鉴权，允许跨域访问，数据只从本地数据库读取。未拉取过的天气 <code>data</code> 为 <code>null</code>。</p>
+          <p>当前 API 地址：<code id="api-docs-base">http://127.0.0.1:17881</code></p>
+          <p class="hint">地区可用 <code>weatherCode</code>（地区列表中的城市 ID）或 <code>lat</code> + <code>lon</code>（会四舍五入到小数点后 2 位）定位。两者都缺或找不到地区时返回 HTTP 404。GetWeather 仅使用 weatherCode。</p>
+        </div>
+
+        <div class="panel api-doc">
+          <h3><span class="api-method">GET</span> /api/health</h3>
+          <p class="hint">健康检查</p>
+          <p>示例：<code class="api-example" data-path="/api/health">/api/health</code></p>
+          <table class="layui-table">
+            <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>ok</td><td>boolean</td><td>是否成功，成功为 true</td></tr>
+              <tr><td>role</td><td>string</td><td>固定为 api</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel api-doc">
+          <h3><span class="api-method">GET</span> /api/locations</h3>
+          <p class="hint">已启用地区列表</p>
+          <p>示例：<code class="api-example" data-path="/api/locations">/api/locations</code></p>
+          <table class="layui-table">
+            <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>ok</td><td>boolean</td><td>是否成功</td></tr>
+              <tr><td>data</td><td>array</td><td>地区数组</td></tr>
+              <tr><td>data[].id</td><td>number</td><td>本系统地区 ID</td></tr>
+              <tr><td>data[].name</td><td>string</td><td>地区名称</td></tr>
+              <tr><td>data[].weatherCode</td><td>string</td><td>城市 ID，查询天气时使用</td></tr>
+              <tr><td>data[].lat</td><td>number</td><td>纬度</td></tr>
+              <tr><td>data[].lon</td><td>number</td><td>经度</td></tr>
+              <tr><td>data[].adm1</td><td>string</td><td>省 / 一级行政区</td></tr>
+              <tr><td>data[].adm2</td><td>string</td><td>市 / 二级行政区</td></tr>
+              <tr><td>data[].country</td><td>string</td><td>国家</td></tr>
+              <tr><td>data[].remark</td><td>string</td><td>备注</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel api-doc">
+          <h3><span class="api-method">GET</span> /api/weather/now</h3>
+          <p class="hint">实时天气（库内最新）</p>
+          <p>示例：<code class="api-example" data-path="/api/weather/now?weatherCode=101190801">/api/weather/now?weatherCode=101190801</code></p>
+          <p>也可：<code class="api-example" data-path="/api/weather/now?lat=39.92&amp;lon=116.41">/api/weather/now?lat=39.92&amp;lon=116.41</code></p>
+          <table class="layui-table">
+            <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>ok</td><td>boolean</td><td>是否成功</td></tr>
+              <tr><td>location</td><td>object</td><td>地区信息，字段同列表中的 id/name/weatherCode/lat/lon/adm1/adm2/country</td></tr>
+              <tr><td>fetchedAt</td><td>string|null</td><td>本地入库时间，未获取过为 null</td></tr>
+              <tr><td>data</td><td>object|null</td><td>和风实时天气原文</td></tr>
+              <tr><td>data.metadata</td><td>object</td><td>元数据，含 tag、attributions</td></tr>
+              <tr><td>data.validTime</td><td>string</td><td>数据对应时间</td></tr>
+              <tr><td>data.condition</td><td>object</td><td>天气现象，含 text、code</td></tr>
+              <tr><td>data.temperature</td><td>object</td><td>温度，含 value、unit</td></tr>
+              <tr><td>data.feelsLike</td><td>object</td><td>体感温度，含 value、unit</td></tr>
+              <tr><td>data.humidity</td><td>number</td><td>相对湿度，范围 0-1</td></tr>
+              <tr><td>data.wind</td><td>object</td><td>风，含 direction.degree/compass、speed.value/unit、scale</td></tr>
+              <tr><td>data.windGust</td><td>object</td><td>阵风风速，含 value、unit</td></tr>
+              <tr><td>data.precipitation</td><td>object</td><td>降水，含 amount、intensity、type</td></tr>
+              <tr><td>data.pressure</td><td>object</td><td>海平面气压，含 value、unit</td></tr>
+              <tr><td>data.visibility</td><td>object</td><td>能见度，含 value、unit</td></tr>
+              <tr><td>data.dewPoint</td><td>object</td><td>露点温度，含 value、unit</td></tr>
+              <tr><td>data.cloudCover</td><td>number</td><td>云量，范围 0-1</td></tr>
+              <tr><td>data.uvIndex</td><td>number</td><td>紫外线指数</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel api-doc">
+          <h3><span class="api-method">GET</span> /api/weather/daily</h3>
+          <p class="hint">每日天气预报（库内最新）</p>
+          <p>示例：<code class="api-example" data-path="/api/weather/daily?weatherCode=101190801">/api/weather/daily?weatherCode=101190801</code></p>
+          <table class="layui-table">
+            <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>ok</td><td>boolean</td><td>是否成功</td></tr>
+              <tr><td>location</td><td>object</td><td>地区信息</td></tr>
+              <tr><td>fetchedAt</td><td>string|null</td><td>本地入库时间</td></tr>
+              <tr><td>data</td><td>object|null</td><td>和风每日预报原文</td></tr>
+              <tr><td>data.metadata</td><td>object</td><td>元数据</td></tr>
+              <tr><td>data.days</td><td>array</td><td>逐日预报列表</td></tr>
+              <tr><td>data.days[].forecastStartTime</td><td>string</td><td>预报开始时间</td></tr>
+              <tr><td>data.days[].forecastEndTime</td><td>string</td><td>预报结束时间（不含）</td></tr>
+              <tr><td>data.days[].temperatureMax/Min/Avg</td><td>object</td><td>最高 / 最低 / 平均温度</td></tr>
+              <tr><td>data.days[].uvIndexMax</td><td>number</td><td>当日最大紫外线指数</td></tr>
+              <tr><td>data.days[].astro</td><td>object</td><td>日出日落、月升月落、月相等</td></tr>
+              <tr><td>data.days[].daytime</td><td>object</td><td>白天预报：天气、温度、风、降水、湿度、云量</td></tr>
+              <tr><td>data.days[].nighttime</td><td>object</td><td>夜间预报：字段同白天</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel api-doc">
+          <h3><span class="api-method">GET</span> /api/weather/air</h3>
+          <p class="hint">实时空气质量（库内最新）</p>
+          <p>示例：<code class="api-example" data-path="/api/weather/air?weatherCode=101190801">/api/weather/air?weatherCode=101190801</code></p>
+          <table class="layui-table">
+            <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>ok</td><td>boolean</td><td>是否成功</td></tr>
+              <tr><td>location</td><td>object</td><td>地区信息</td></tr>
+              <tr><td>fetchedAt</td><td>string|null</td><td>本地入库时间</td></tr>
+              <tr><td>data</td><td>object|null</td><td>和风空气质量原文</td></tr>
+              <tr><td>data.metadata</td><td>object</td><td>元数据</td></tr>
+              <tr><td>data.indexes</td><td>array</td><td>空气质量指数列表，含 code、name、aqi、aqiDisplay、level、category、color、primaryPollutant、health</td></tr>
+              <tr><td>data.pollutants</td><td>array</td><td>污染物列表，含 code、name、fullName、concentration、subIndexes</td></tr>
+              <tr><td>data.stations</td><td>array</td><td>关联监测站，含 id、name</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel api-doc">
+          <h3><span class="api-method">GET</span> /api/weather/warning</h3>
+          <p class="hint">实时天气预警（库内最新）</p>
+          <p>示例：<code class="api-example" data-path="/api/weather/warning?weatherCode=101190801">/api/weather/warning?weatherCode=101190801</code></p>
+          <table class="layui-table">
+            <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>ok</td><td>boolean</td><td>是否成功</td></tr>
+              <tr><td>location</td><td>object</td><td>地区信息</td></tr>
+              <tr><td>fetchedAt</td><td>string|null</td><td>本地入库时间</td></tr>
+              <tr><td>data</td><td>object|null</td><td>和风天气预警原文</td></tr>
+              <tr><td>data.metadata</td><td>object</td><td>元数据，含 tag、zeroResult、attributions</td></tr>
+              <tr><td>data.alerts</td><td>array</td><td>预警列表，含 id、senderName、issuedTime、messageType、eventType、severity、color、headline、description、instruction</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel api-doc">
+          <h3><span class="api-method">GET</span> /api/weather/GetWeather</h3>
+          <p class="hint">按 weatherCode 返回兼容旧调用方的天气数据。now、daily、AirNow、warning 为 JSON 字符串，需先 JSON.parse。</p>
+          <p>示例：<code class="api-example" data-path="/api/weather/GetWeather?weatherCode=101190801">/api/weather/GetWeather?weatherCode=101190801</code></p>
+          <table class="layui-table">
+            <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>data</td><td>array</td><td>天气数组，调用方读取 data[0]</td></tr>
+              <tr><td>data[].weatherCode</td><td>string</td><td>城市 ID</td></tr>
+              <tr><td>data[].CityName / cityName</td><td>string</td><td>城市名称</td></tr>
+              <tr><td>data[].province</td><td>string</td><td>省份</td></tr>
+              <tr><td>data[].now</td><td>string</td><td>实时天气 JSON 字符串，含 temp、text、icon</td></tr>
+              <tr><td>data[].daily</td><td>string</td><td>逐日预报 JSON 字符串，元素含 tempMax、tempMin、textDay、iconDay</td></tr>
+              <tr><td>data[].AirNow</td><td>string</td><td>空气质量 JSON 字符串，含 category</td></tr>
+              <tr><td>data[].warning</td><td>string</td><td>预警 JSON 字符串。解析后为数组，元素含 typeName、level、text；无预警或未拉取时为 []</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel api-doc">
+          <h3>失败返回</h3>
+          <table class="layui-table">
+            <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>ok</td><td>boolean</td><td>false</td></tr>
+              <tr><td>message</td><td>string</td><td>错误说明，例如「未找到地区」</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-logs" class="view hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <button class="layui-btn layui-btn-primary" id="btn-reload-logs">刷新日志</button>
+            <span class="hint">仅保留最近 7 天，过期日志自动删除</span>
+          </div>
+          <table id="log-table" lay-filter="log-table"></table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="text/html" id="loc-bar">
+    <div class="loc-ops">
+      <a class="layui-btn layui-btn-xs layui-btn-primary" lay-event="fetch-all">全部</a>
+      <a class="layui-btn layui-btn-xs" lay-event="fetch-now">实时</a>
+      <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="fetch-daily">预报</a>
+      <a class="layui-btn layui-btn-xs layui-btn-warm" lay-event="fetch-air">空气</a>
+      <a class="layui-btn layui-btn-xs layui-btn-primary" lay-event="fetch-warning">预警</a>
+      <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>
+    </div>
+  </script>
+
+  <script src="/lib/layui/layui.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

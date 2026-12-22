@@ -1,0 +1,14 @@
+---
+description: 修改对外查询 API 时同步更新文档与客户端说明页
+globs: server/routes/api.ts,admin/index.html,README.md
+alwaysApply: false
+---
+
+# 对外 API 文档同步
+
+修改对外查询接口（路径、参数、返回字段）时，必须同时更新：
+
+- `README.md` 的「对外查询 API」章节
+- 桌面客户端 `admin/index.html` 中 `#view-apidocs`（菜单「API调用方法」）
+
+两处列出的调用方法、参数和返回字段保持一致。

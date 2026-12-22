@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="天气桌面服务">
+  <defs>
+    <linearGradient id="bg" x1="28" y1="12" x2="228" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4c8dff"/>
+      <stop offset="0.48" stop-color="#2f6fed"/>
+      <stop offset="1" stop-color="#152238"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="38%" cy="32%" r="68%">
+      <stop offset="0" stop-color="#ffe9a3"/>
+      <stop offset="0.55" stop-color="#ffd15c"/>
+      <stop offset="1" stop-color="#f0a320"/>
+    </radialGradient>
+    <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d7e6f8"/>
+    </linearGradient>
+    <linearGradient id="drop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b9e7ff"/>
+      <stop offset="1" stop-color="#4db7f0"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+  <circle cx="168" cy="86" r="48" fill="#ffd15c" opacity="0.22" filter="url(#glow)"/>
+  <circle cx="168" cy="86" r="38" fill="url(#sun)"/>
+  <circle cx="156" cy="74" r="9" fill="#fff8e2" opacity="0.45"/>
+  <g fill="url(#cloud)">
+    <ellipse cx="92" cy="148" rx="42" ry="30"/>
+    <ellipse cx="128" cy="132" rx="48" ry="36"/>
+    <ellipse cx="168" cy="150" rx="40" ry="28"/>
+    <rect x="70" y="146" width="120" height="42" rx="20"/>
+  </g>
+  <ellipse cx="118" cy="136" rx="40" ry="14" fill="#ffffff" opacity="0.35"/>
+  <path d="M96 196c0 8-6 14-12 14s-12-6-12-14c0-10 12-24 12-24s12 14 12 24z" fill="url(#drop)"/>
+  <path d="M140 204c0 9-7 16-14 16s-14-7-14-16c0-11 14-27 14-27s14 16 14 27z" fill="url(#drop)"/>
+  <path d="M182 196c0 8-6 14-12 14s-12-6-12-14c0-10 12-24 12-24s12 14 12 24z" fill="url(#drop)"/>
+</svg>
