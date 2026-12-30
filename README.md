@@ -69,7 +69,7 @@ npm run dev
 
 ## 对外查询 API（默认端口 17881，免鉴权）
 
-数据只从本地数据库读取。`/api/weather/now`、`/daily`、`/air`、`/warning`、`/api/weather/GetWeather` 可用 `weatherCode`（搜索到的城市 ID）定位；`now`、`daily`、`air`、`warning` 也可使用 `lat`+`lon`。找不到地区时返回 HTTP 404，`{ "ok": false, "message": "未找到地区" }`。未拉取过时 `data` 为 `null`。对外查询接口允许浏览器跨域访问。
+数据只从本地数据库读取。`/api/weather/now`、`/daily`、`/air`、`/warning`、`/api/weather/GetWeather` 可用 `weatherCode`（搜索到的城市 ID）定位；`now`、`daily`、`air`、`warning` 也可使用 `lat`+`lon`。找不到地区时返回 HTTP 404，`{ "ok": false, "message": "未找到地区" }`。未拉取过时 `data` 为 `null`。对外查询接口允许任意来源跨域访问，并放行预检中的请求头（包括 `Authorization`）。
 
 桌面客户端「API调用方法」菜单与本节保持同步；修改对外接口时请一起更新。
 

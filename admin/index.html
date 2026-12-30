@@ -230,7 +230,7 @@
       <section id="view-apidocs" class="view hidden">
         <div class="panel">
           <h3>调用说明</h3>
-          <p class="hint">以下接口走对外 API 端口，免鉴权，允许跨域访问，数据只从本地数据库读取。未拉取过的天气 <code>data</code> 为 <code>null</code>。</p>
+          <p class="hint">以下接口走对外 API 端口，免鉴权，允许任意来源跨域访问，并放行预检中的请求头。数据只从本地数据库读取。未拉取过的天气 <code>data</code> 为 <code>null</code>。</p>
           <p>当前 API 地址：<code id="api-docs-base">http://127.0.0.1:17881</code></p>
           <p class="hint">地区可用 <code>weatherCode</code>（地区列表中的城市 ID）或 <code>lat</code> + <code>lon</code>（会四舍五入到小数点后 2 位）定位。两者都缺或找不到地区时返回 HTTP 404。GetWeather 仅使用 weatherCode。</p>
         </div>
